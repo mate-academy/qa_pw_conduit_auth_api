@@ -17,16 +17,29 @@ export class UsersApi extends BaseAPI {
     });
   }
 
-  async updateUser(userData) {
+  async loginUser(email, password, headers = {}) {
+    return await this.step(
+      `Login user with email "${email}" and password`,
+      async () => {
+        return await this.request.post(`${this._endpoint}/login`, {
+          data: { user: { email, password } },
+          headers: { ...this._headers, ...headers },
+        });
+      },
+    );
+  }
+
+  async updateUser(userData, headers = {}) {
     return await this.step(`Update existing user`, async () => {
-      let headers = {
-        authorization: `Token ${userData.token}`,
-        ...this._headers,
-      };
+      const { token, ...data } = userData;
 
       return await this.request.put('api/user', {
-        data: { user: userData },
-        headers,
+        data: { user: data },
+        headers: {
+          ...this._headers,
+          authorization: `Token ${token}`,
+          ...headers,
+        },
       });
     });
   }
