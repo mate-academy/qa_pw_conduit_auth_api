@@ -10,7 +10,6 @@ export class ProfilesApi extends BaseAPI {
 
   async getProfile(username, headers = {}) {
     return await this.step(`Get profile for a user`, async () => {
-      console.log('Request headers:', { ...this._headers, ...headers });
       return await this.request.get(`${this._endpoint}/${username}`, {
         headers: { ...this._headers, ...headers },
       });
@@ -30,7 +29,6 @@ export class ProfilesApi extends BaseAPI {
       `Assert response body has correct image value`,
       async () => {
         const body = await this.parseBody(response);
-        console.log('body', body.user);
         expect(body.profile.image).toBe(image);
       },
     );

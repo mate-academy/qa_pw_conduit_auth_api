@@ -76,8 +76,8 @@ export class BaseAPI {
       `Assert response body contains error message ${key}:${message}`,
       async () => {
         const body = await this.parseBody(response);
-        console.log('body', body);
-        expect(`${key}:${body.errors[key]}`).toEqual(message);
+        const errors = [].concat(body.errors[key]);
+        expect(errors).toContain(message);
       },
     );
   }
