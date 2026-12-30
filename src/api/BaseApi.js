@@ -1,6 +1,11 @@
 import { expect } from '@playwright/test';
 import { testStep } from '../common/helpers/pw';
-import { SUCCESS_CODE, UNPROCESSABLE_ENTITY } from '../constants/responceCodes';
+import {
+  SUCCESS_CODE,
+  UNPROCESSABLE_ENTITY_CODE,
+  NOT_FOUND_CODE,
+  UNAUTHORIZED_RESPONSE_CODE,
+} from '../constants/responceCodes';
 
 export class BaseAPI {
   _endpoint;
@@ -22,6 +27,10 @@ export class BaseAPI {
     return await response.json();
   }
 
+  async parseText(response) {
+    return await response.text();
+  }
+
   async parseIdFromBody(response) {
     const body = await this.parseBody(response);
 
@@ -39,14 +48,26 @@ export class BaseAPI {
   }
 
   async assertUnprocessableEntityResponseCode(response) {
-    await this.assertResponseCode(response, UNPROCESSABLE_ENTITY);
+    await this.assertResponseCode(response, UNPROCESSABLE_ENTITY_CODE);
+  }
+
+  async assertNotFoundCode(response) {
+    await this.assertResponseCode(response, NOT_FOUND_CODE);
+  }
+
+  async assertUnauthorizedResponseCode(response) {
+    await this.assertResponseCode(response, UNAUTHORIZED_RESPONSE_CODE);
   }
 
   async assertBodyIsNotEmpty(response) {
     await this.step(`Assert response body is not empty`, async () => {
       const body = await this.parseBody(response);
-
-      expect(body).not.toBe([]);
+      expect(body).toBeTruthy();
+      if (Array.isArray(body)) {
+        expect(body.length).toBeGreaterThan(0);
+      } else {
+        expect(Object.keys(body).length).toBeGreaterThan(0);
+      }
     });
   }
 
@@ -55,9 +76,17 @@ export class BaseAPI {
       `Assert response body contains error message ${key}:${message}`,
       async () => {
         const body = await this.parseBody(response);
-
-        expect(`${key}:${body.errors[key]}`).toEqual(message);
+        const errors = [].concat(body.errors[key]);
+        expect(errors).toContain(message);
       },
     );
+  }
+
+  async assertNotFoundMessage(response) {
+    await this.step(`Assert "Not Found" message is returned'`, async () => {
+      const text = await this.parseText(response);
+
+      expect(text).toBe('Not Found');
+    });
   }
 }
