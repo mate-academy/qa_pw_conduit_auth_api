@@ -33,14 +33,15 @@ export class UsersApi extends BaseAPI {
 
   async updateUser(userData, extraHeaders = {}) {
     return await this.step(`Update existing user`, async () => {
+      const { token, ...userPayload } = userData ?? {};
       const headers = {
-      ...this._headers,
-      ...(userData.token ? { authorization: `Token ${userData.token}` } : {}),
-      ...extraHeaders,
-    };
+        ...this._headers,
+        ...(token ? { authorization: `Token ${token}` } : {}),
+        ...extraHeaders,
+      };
 
-      return await this.request.put('api/user', {
-        data: { user: userData },
+      return await this.request.put('/api/user', {
+        data: { user: userPayload },
         headers,
       });
     });
