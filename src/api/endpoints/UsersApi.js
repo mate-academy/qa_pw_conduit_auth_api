@@ -17,19 +17,46 @@ export class UsersApi extends BaseAPI {
     });
   }
 
-  async updateUser(userData) {
+  async loginUser(userData) {
+    return await this.step(`Login user`, async () => {
+      return await this.request.post(`${this._endpoint}/login`, {
+        data: {
+          user: {
+            email: userData.email,
+            password: userData.password,
+          },
+        },
+        headers: this._headers,
+      });
+    });
+  }
+
+  async updateUser(userData, extraHeaders = {}) {
     return await this.step(`Update existing user`, async () => {
-      let headers = {
-        authorization: `Token ${userData.token}`,
+      const { token, ...userPayload } = userData ?? {};
+      const headers = {
         ...this._headers,
+        ...(token ? { authorization: `Token ${token}` } : {}),
+        ...extraHeaders,
       };
 
-      return await this.request.put('api/user', {
-        data: { user: userData },
+      return await this.request.put('/api/user', {
+        data: { user: userPayload },
         headers,
       });
     });
   }
+
+  async deleteUser(token) {
+  return await this.step('Delete user', async () => {
+    return await this.request.delete('/api/user', {
+      headers: {
+        ...this._headers,
+        ...(token ? { authorization: `Token ${token}` } : {}),
+      },
+    });
+  });
+}
 
   async parseTokenFromBody(response) {
     const body = await this.parseBody(response);
