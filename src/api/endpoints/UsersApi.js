@@ -47,6 +47,17 @@ export class UsersApi extends BaseAPI {
     });
   }
 
+  async deleteUser(token) {
+  return await this.step('Delete user', async () => {
+    return await this.request.delete('/api/user', {
+      headers: {
+        ...this._headers,
+        ...(token ? { authorization: `Token ${token}` } : {}),
+      },
+    });
+  });
+}
+
   async parseTokenFromBody(response) {
     const body = await this.parseBody(response);
 

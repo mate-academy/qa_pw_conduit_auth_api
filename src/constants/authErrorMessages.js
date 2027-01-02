@@ -8,5 +8,4 @@ export const NON_EXISTING_EMAIL = 'nonexistent.user@example.com';
 export const INVALID_EMAIL = 'invalid-email';
 export const INVALID_PASSWORD = 'invalid-password';
 export const NON_EXISTING_PROFILE = 'nonexisting-profile';
-export const INVALID_AUTH_TOKEN = 'invalid.jwt.token.for.testing';
 export const NON_EXISTING_USERNAME = 'nonexistent-user';
